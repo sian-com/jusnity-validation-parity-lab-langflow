@@ -1,0 +1,34 @@
+{
+  "servers": [
+    {
+      "id": "srv-calendar",
+      "name": "予定表ツール",
+      "command": "npx",
+      "args": ["-y", "demo-tools-calendar@1.2.0", "--calendar=team"],
+      "env": {"TZ": "Asia/Tokyo"}
+    },
+    {
+      "id": "srv-old-report",
+      "name": "旧版から引き継いだ集計ツール",
+      "command": "demo-unlisted-report",
+      "args": ["--period=monthly"],
+      "env": {}
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow-weekly",
+      "name": "週次の予定まとめ",
+      "server_id": "srv-calendar"
+    },
+    {
+      "id": "flow-notes",
+      "name": "議事メモの要約",
+      "server": {
+        "command": "uvx",
+        "args": ["demo-tools-notes@2.0.1", "--folder=minutes"],
+        "env": {"LANG": "ja_JP.UTF-8"}
+      }
+    }
+  ]
+}

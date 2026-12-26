@@ -1,0 +1,40 @@
+name: jusnity-validation-parity-lab
+
+x-hardening: &hardening
+  init: true
+  read_only: true
+  cap_drop: ["ALL"]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 256m
+  pids_limit: 128
+
+services:
+  # 架空のフロー作成アプリ。外部ツールのサーバーを登録し、フローから呼び出す
+  studio:
+    <<: *hardening
+    build: ./studio
+    environment:
+      # すべて教材用の架空の値。検査では、起動した側の環境変数で別の値に差し替える
+      # 構成の種類。local は自分の端末だけで使う構成、public はほかの人も使う構成
+      DEPLOY_MODE: "${LAB_DEPLOY_MODE-public}"
+      AUTO_LOGIN: "${LAB_AUTO_LOGIN-true}"
+      EDITOR_TOKEN: ${LAB_EDITOR_TOKEN:-demo-editor-token-0001}
+      VIEWER_TOKEN: ${LAB_VIEWER_TOKEN:-demo-viewer-token-0001}
+      # 画面に候補として出すパッケージ（名前@版）と、環境変数の名前
+      ALLOWED_PACKAGES: "${LAB_ALLOWED_PACKAGES-demo-tools-calendar@1.2.0,demo-tools-notes@2.0.1}"
+      ALLOWED_ENV_NAMES: "${LAB_ALLOWED_ENV_NAMES-TZ,LANG,TOOL_PROFILE}"
+    ports:
+      - "127.0.0.1:${LAB_PORT:-59700}:8000"
+    networks: [front, back]
+    depends_on: [recorder]
+
+  # 起動関数の代役。受け取った起動要求を記録するだけで、プロセスは起動しない
+  recorder:
+    <<: *hardening
+    build: ./stub
+    networks: [back]
+
+networks:
+  front:
+  back:
+    internal: true
