@@ -1,4 +1,4 @@
-name: jusnity-validation-parity-lab
+name: jusnity-validation-parity-lab-main
 
 x-hardening: &hardening
   init: true
